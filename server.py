@@ -45,6 +45,8 @@ class H(BaseHTTPRequestHandler):
     def do_GET(self):
         if self.path in ("/","/index.html"): self.sendb(200,(HERE/"index.html").read_bytes(),"text/html; charset=utf-8")
         elif self.path=="/health": self.sendb(200,{"ok":True,"mock":MOCK,"model":"iris.5.glance"})
+        elif self.path=="/api/models":
+            s,d=req("GET","/models?modality=slg"); self.sendb(s,d)
         else: self.sendb(404,{"error":"not found"})
     def do_POST(self):
         n=int(self.headers.get("Content-Length") or 0); raw=self.rfile.read(n)
