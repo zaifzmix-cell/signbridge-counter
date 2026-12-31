@@ -27,7 +27,7 @@ def poll(path,timeout=600):
         if isinstance(d,dict) and d.get("status") in ("completed","failed","canceled","ready","rejected"): return s,d
         time.sleep(3)
     return 504,{"error":"poll timeout"}
-def upload(filename,ctype,data,purpose="sign_translation"):
+def upload(filename,ctype,data,purpose="input"):
     boundary="----sb"+uuid.uuid4().hex
     body=b""
     body+=f"--{boundary}\r\nContent-Disposition: form-data; name=\"purpose\"\r\n\r\n{purpose}\r\n".encode()
