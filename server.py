@@ -61,7 +61,7 @@ class H(BaseHTTPRequestHandler):
             payload=json.loads(raw or b"{}")
             if self.path=="/api/text-to-sign":
                 if MOCK: return self.sendb(200,{"mock":True,"text":payload.get("text",""),"note":"mock avatar"})
-                s,d=req("POST","/sign/generations",json.dumps({"input":{"text":payload.get("text","")}}).encode())
+                s,d=req("POST","/sign/generations",json.dumps({"model":os.environ.get("SIGNSPEAK_GEN_MODEL","iris.5.glance"),"input":{"text":payload.get("text","")}}).encode())
                 if s>=300: return self.sendb(s,d)
                 s,d=poll(f"/sign/generations/{d['id']}")
                 out=d.get("output") or {}
