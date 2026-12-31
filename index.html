@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SignBridge Counter</title>
+<style>
+body{font-family:system-ui,sans-serif;margin:0;background:#0f172a;color:#f8fafc}
+main{max-width:880px;margin:0 auto;padding:24px}
+h1{font-size:32px} .sub{color:#cbd5e1}
+.card{background:#1e293b;border-radius:16px;padding:20px;margin:16px 0}
+button{background:#38bdf8;border:0;border-radius:10px;padding:12px 18px;
+font-size:17px;cursor:pointer} textarea{width:100%;min-height:64px;
+border-radius:10px;padding:10px;font-size:17px;box-sizing:border-box}
+.out{font-size:26px;line-height:1.4;background:#020617;border-radius:12px;
+padding:16px;min-height:44px} .tag{color:#7dd3fc;font-size:14px}
+</style></head><body><main>
+<h1>SignBridge Counter</h1>
+<p class="sub">Two-way communication for Deaf customers and hearing staff
+at clinics, pharmacies and service counters. Powered by IRIS 5
+(iris.5.glance). Videos are not stored.</p>
+
+<section class="card"><p class="tag">CUSTOMER SIGNS → STAFF READS &amp; HEARS</p>
+<input type="file" id="video" accept="video/*">
+<button id="signBtn">Translate signing</button>
+<div class="out" id="signOut">Translation will appear here in large text.</div>
+<button id="speakBtn">Speak it aloud</button></section>
+
+<section class="card"><p class="tag">STAFF REPLIES → CUSTOMER READS &amp; WATCHES</p>
+<textarea id="reply" placeholder="Type a reply, e.g. Your medicine will be ready in ten minutes."></textarea>
+<button id="replyBtn">Show as captions + signing avatar</button>
+<div class="out" id="replyOut"></div></section>
+
+<section class="card"><p class="tag">QUICK PHRASES</p>
+<button class="quick">I need an interpreter.</button>
+<button class="quick">This is an emergency.</button>
+<button class="quick">Please write it down.</button></section>
+
+<script>
+const $=id=>document.getElementById(id);
+async function post(path,body){const r=await fetch(path,{method:'POST',
+headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+return r.json();}
+$('signBtn').onclick=async()=>{$('signOut').textContent='Translating…';
+const f=$('video').files[0]; if(!f){$('signOut').textContent='Choose a signing video first.';return;}
+const r=await fetch('/api/sign-to-text',{method:'POST',headers:{'Content-Type':f.type||'video/mp4','X-Filename':f.name},body:f});
+const d=await r.json(); $('signOut').textContent=d.text||JSON.stringify(d.error||d.detail||d);};
+$('speakBtn').onclick=()=>speechSynthesis.speak(
+new SpeechSynthesisUtterance($('signOut').textContent));
+$('replyBtn').onclick=async()=>{const t=$('reply').value;
+const d=await post('/api/text-to-sign',{text:t});
+$('replyOut').innerHTML=t+(d.video_url?'<br><video controls autoplay style="width:100%" src="'+d.video_url+'"></video>':(d.note?' ('+d.note+')':''));};
+document.querySelectorAll('.quick').forEach(b=>b.onclick=()=>{
+$('reply').value=b.textContent;$('replyBtn').click();});
+</script></main></body></html>

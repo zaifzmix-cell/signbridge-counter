@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: signbridge-counter
+    runtime: python
+    plan: free
+    buildCommand: "true"
+    startCommand: python3 server.py
+    healthCheckPath: /health
+    envVars:
+      - key: SIGNSPEAK_API_KEY
+        sync: false
